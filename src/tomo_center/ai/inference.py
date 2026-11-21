@@ -67,7 +67,7 @@ def sample_patch_corner(mask,window_size,num_windows):
 
     return patch_corners
 
-def bin_inference_pipeline(args, img_cache_original, center_of_rotation_cache, out_dir, preprocessed=False):
+def bin_inference_pipeline(args, img_cache_original, center_of_rotation_cache, out_dir, preprocessed=False,mask=None):
     from tomo_center.ai.model_archs import RangeClassificationModel
     use_8bits = args.bin_infer_use_8bits
     downsample_factors = args.bin_infer_downsample_factor
@@ -117,7 +117,12 @@ def bin_inference_pipeline(args, img_cache_original, center_of_rotation_cache, o
         for img_cache,num_windows,sz in zip(imgs_cache,nums_windows,szs):
             row, col = img_cache.shape[1:]
             x_coords, y_coords = np.meshgrid(np.arange(col)-(col-1)/2, np.arange(row)-(row-1)/2)
-            mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
+            if mask is None:
+                mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
+            elif mask.shape != (row, col):
+                mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
+            else:
+                log.info("Using specified mask to sample the windows for parameter range classification.")
             patch_corners = sample_patch_corner(mask,sz,num_windows)
             patches_corners.append(patch_corners)
     else:
@@ -173,7 +178,7 @@ def bin_inference_pipeline(args, img_cache_original, center_of_rotation_cache, o
     
     return center_of_rotation_cache[bin_idx], center_of_rotation_cache[bin_idx2]
 
-def inference_pipeline(args, img_cache_original, center_of_rotation_cache, out_dir, preprocessed=False):
+def inference_pipeline(args, img_cache_original, center_of_rotation_cache, out_dir, preprocessed=False, mask=None):
     from tomo_center.ai.model_archs import ClassificationModel
     use_8bits = args.infer_use_8bits
     downsample_factors = args.infer_downsample_factor
@@ -213,7 +218,13 @@ def inference_pipeline(args, img_cache_original, center_of_rotation_cache, out_d
         for img_cache,num_windows,sz in zip(imgs_cache,nums_windows,szs):
             row, col = img_cache.shape[1:]
             x_coords, y_coords = np.meshgrid(np.arange(col)-(col-1)/2, np.arange(row)-(row-1)/2)
-            mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
+            if mask is None:
+                mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
+            elif mask.shape != (row, col):
+                mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
+            else:
+                log.info("Using specified mask to sample the windows for parameter classification.")
+            
             patch_corners = sample_patch_corner(mask,sz,num_windows)
             patches_corners.append(patch_corners)
     else:
