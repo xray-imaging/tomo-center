@@ -13,7 +13,6 @@
 
 # Modifications by tomo-center authors, 2026
 
-"""
 
 import math
 import torch
