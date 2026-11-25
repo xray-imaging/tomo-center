@@ -1,8 +1,12 @@
+# Copyright © 2026, UChicago Argonne, LLC
+# This source code is licensed under the license found in the LICENSE file in the root directory of this source tree
+
+# THIRD-PARTY ATTRIBUTIONS
 # dinov2 ViT
 # Copyright (c) Meta Platforms, Inc. and affiliates.
-#
+
 # This source code is licensed under the Apache License, Version 2.0
-# found in the LICENSE file in the root directory of this source tree.
+# found in the LICENSE_DINOV2 file in the /third_party_licenses directory of this source tree.
 
 # References:
 #   https://github.com/facebookresearch/dino/blob/main/vision_transformer.py
@@ -12,6 +16,9 @@
 # MIT License
 
 # Copyright (c) 2018 Maximilian Ilse and Jakub Tomczak
+
+# This source code is licensed under the MIT License found in the LICENSE_attention_pooling file
+# in the /third_party_licenses directory of this source tree.
 
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -31,7 +38,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-# Modifications Copyright 2026 tomo-center authors
+# Modifications by tomo-center authors, 2026
 
 import torch
 from torch import Tensor

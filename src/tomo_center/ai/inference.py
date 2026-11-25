@@ -1,7 +1,5 @@
-# Vendored from tomocupy (BSD-3, UChicago Argonne LLC)
-# https://github.com/stang292/tomocupy/blob/develop/src/tomocupy/ai/inference.py
-# Only change vs. upstream: import path for ClassificationModel/_make_dinov2_model.
-# Modifications Copyright 2026 tomo-center authors
+# Copyright © 2026, UChicago Argonne, LLC
+# This source code is licensed under the license found in the LICENSE file in the root directory of this source tree
 
 import time
 import torch

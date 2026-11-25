@@ -1,3 +1,5 @@
+# Copyright © 2026, UChicago Argonne, LLC
+# This source code is licensed under the license found in the LICENSE file in the root directory of this source tree
 """Read a folder of pre-reconstructed TIFF slices and pair each with a candidate center.
 
 Each TIFF in the folder is expected to be a single 2D reconstructed slice produced

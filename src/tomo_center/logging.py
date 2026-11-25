@@ -1,3 +1,5 @@
+# Copyright © 2026, UChicago Argonne, LLC
+# This source code is licensed under the license found in the LICENSE file in the root directory of this source tree
 """Customized logging for tomo-center.
 
 Adapted from tomocupy's logging module (BSD-3, UChicago Argonne LLC) — same

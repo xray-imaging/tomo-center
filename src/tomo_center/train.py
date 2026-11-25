@@ -1,12 +1,6 @@
+# Copyright © 2026, UChicago Argonne, LLC
+# This source code is licensed under the license found in the LICENSE file in the root directory of this source tree
 """Fine-tune the CoR classifier head on labeled tomographic slices.
-
-Single-GPU only; no distributed, no AMP, no wandb.
-
-NOTE: only the `nn.Linear(embed_dim, 2)` head is trained — the vendored
-`ClassificationModel.forward` hardcodes `self.model.eval()` + `torch.no_grad()`
-around the DINOv2 backbone, so backbone gradients never flow even if you set
-`requires_grad=True`. Full backbone fine-tuning is out of scope for this repo.
-
 Data layout:
     LABELS_DIR/centered/*.tif        # well-centered reconstructions  (label 1)
     LABELS_DIR/off_centered/*.tif    # off-centered reconstructions   (label 0)

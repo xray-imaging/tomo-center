@@ -1,13 +1,17 @@
-""" Sin-cos, fourier, rotary position embedding modules and functions
+# Copyright © 2026, UChicago Argonne, LLC
+# This source code is licensed under the license found in the LICENSE file in the root directory of this source tree
 
-Hacked together by / Copyright 2022 Ross Wightman
+# THIRD-PARTY ATTRIBUTIONS
+# Sin-cos, fourier, rotary position embedding modules and functions
 
-Inspired by:
-        https://github.com/meta-llama/codellama/blob/main/llama/model.py
-        https://github.com/naver-ai/rope-vit
-        https://github.com/facebookresearch/vggt/blob/main/vggt/layers/rope.py
+# Hacked together by / Copyright 2022 Ross Wightman
 
-Modifications Copyright 2026 tomocupy authors
+# Inspired by:
+#        https://github.com/meta-llama/codellama/blob/main/llama/model.py
+#        https://github.com/naver-ai/rope-vit
+#        https://github.com/facebookresearch/vggt/blob/main/vggt/layers/rope.py
+
+# Modifications by tomo-center authors, 2026
 
 """
 
