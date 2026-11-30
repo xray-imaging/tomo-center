@@ -1,16 +1,21 @@
+# Copyright © 2026, UChicago Argonne, LLC
+# This source code is licensed under the license found in the LICENSE file in the root directory of this source tree
+
+# THIRD-PARTY ATTRIBUTIONS
 # Copyright (c) Meta Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the license found in the
 # LICENSE_DINOV2 file in the /third_party_licenses directory of this source tree.
 
-# The VisionTransformerAggregator is based on the implementation from https://github.com/huggingface/pytorch-image-models/blob/main/timm/models/vision_transformer.py.
+# The VisionTransformerAggregator is based on the implementation from:
+# https://github.com/huggingface/pytorch-image-models/blob/main/timm/models/vision_transformer.py.
 
 # Inspired by:
 # https://github.com/naver-ai/rope-vit/blob/main/models/vit_rope.py
 # https://github.com/facebookresearch/vggt/blob/main/vggt/models/aggregator.py
 
-# Modifications Copyright 2026 tomocupy authors
+# Modifications by tomo-center authors, 2026
 
 import logging
 import torch

@@ -1,3 +1,5 @@
+# Copyright © 2026, UChicago Argonne, LLC
+# This source code is licensed under the license found in the LICENSE file in the root directory of this source tree
 """tomo-center CLI: `find` (inference) and `train` (fine-tune) subcommands."""
 from __future__ import annotations
 
@@ -58,6 +60,8 @@ def _add_find_parser(sub: argparse._SubParsersAction) -> None:
                         "centers are parsed from the filenames (last numeric token).")
     p.add_argument("--out-dir", type=Path, default=Path.cwd(),
                    help="Output directory (default: cwd).")
+    p.add_argument("--mask-file",type=Path,default=None,
+                   help="User-specified region of interest to inspect for center of rotation.")
     p.add_argument("--downsample-factor", type=int, nargs="+", default=[1])
     p.add_argument("--num-windows", type=int, nargs="+", default=[3])
     p.add_argument("--window-size", type=int, nargs="+", default=[518])
@@ -72,7 +76,7 @@ def _add_find_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--use-hierarchical-search", action="store_true")
     p.add_argument("--bin-infer-use-8bits", action="store_true")
     p.add_argument("--bin-infer-downsample-factor", type=int, nargs="+", default=[1])
-    p.add_argument("--bin-infer-num-windows", type=int, nargs="+", default=[20])
+    p.add_argument("--bin-infer-num-windows", type=int, nargs="+", default=[10])
     p.add_argument("--bin-infer-window-size", type=int, nargs="+", default=[518])
     p.add_argument("--bin-infer-bin-sizes", type=int, nargs="+", default=[24])
     p.add_argument("--bin-infer-bin-counts", type=int, nargs="+", default=[4])
@@ -80,7 +84,9 @@ def _add_find_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--bin-infer-aggregator-depth", type=int, default=5)
     p.add_argument("--bin-infer-aggregator-num-heads", type=int, default=12)
     p.add_argument("--bin-infer-seed-number", type=int, default=10)
-    p.add_argument("--bin-infer-model-path", type=Path, help="Range classifier checkpoint (.pt).")
+    p.add_argument("--bin-infer-model-path", type=Path, 
+                   help="Range classifier checkpoint (.pt). Download from "
+                        "https://anl.box.com/s/7kcmv9yav2j9y1c0b8lwhc1bp43tyrop")
     p.add_argument("--bin-infer-save-intermediate", action="store_true")
     p.set_defaults(func=cmd_find)
 
@@ -95,9 +101,25 @@ def _validate_scale_lists(args: argparse.Namespace) -> None:
                 "they must match (one entry per scale)."
             )
 
+def _validate_mask_files(mask_file: Path):
+    if mask_file.suffix not in ['.npy','.tiff','.tif']:
+        raise SystemExit(
+            "mask_file must be of type .npy, .tiff or .tif."
+        )
 
 def cmd_find(args: argparse.Namespace) -> int:
     _validate_scale_lists(args)
+    if args.mask_file is not None:
+        _validate_mask_files(args.mask_file)
+        if args.mask_file.suffix == '.npy':
+            import numpy as np
+            mask = np.load(args.mask_file)
+        elif args.mask_file.suffix in ['.tif', '.tiff']:
+            from PIL import Image
+            import numpy as np
+            mask = np.array(Image.read(args.mask_file))
+    else:
+        mask = None
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.use_hierarchical_search:
@@ -130,7 +152,7 @@ def cmd_find(args: argparse.Namespace) -> int:
                 bin_infer_model_path=args.bin_infer_model_path,
                 bin_infer_save_intermediate_data=args.bin_infer_save_intermediate,
             )
-            center_lb, center_ub = bin_inference_pipeline(bin_infer_args, stack, centers, str(args.out_dir))
+            center_lb, center_ub = bin_inference_pipeline(bin_infer_args, stack, centers, str(args.out_dir),mask=mask)
             center_anchor = (center_lb + center_ub) / 2
         
         center_search_width = (center_ub - center_lb) / 2
@@ -149,7 +171,7 @@ def cmd_find(args: argparse.Namespace) -> int:
             infer_model_path=str(args.model_path),
             infer_save_intermediate_data=args.save_intermediate,
         )
-        result = inference_pipeline(infer_args, stack, centers, str(args.out_dir))
+        result = inference_pipeline(infer_args, stack, centers, str(args.out_dir),mask=mask)
         chosen = result["centers"]
 
         log.info("Best center(s):")
@@ -187,7 +209,7 @@ def cmd_find(args: argparse.Namespace) -> int:
                 bin_infer_model_path=args.bin_infer_model_path,
                 bin_infer_save_intermediate_data=args.bin_infer_save_intermediate,
             )
-            result = bin_inference_pipeline(bin_infer_args, stack, centers, str(args.out_dir))
+            result = bin_inference_pipeline(bin_infer_args, stack, centers, str(args.out_dir),mask=mask)
             return 0
         else:
             from tomo_center.ai.inference import inference_pipeline
@@ -200,7 +222,7 @@ def cmd_find(args: argparse.Namespace) -> int:
                 infer_model_path=str(args.model_path),
                 infer_save_intermediate_data=args.save_intermediate,
             )
-            result = inference_pipeline(infer_args, stack, centers, str(args.out_dir))
+            result = inference_pipeline(infer_args, stack, centers, str(args.out_dir),mask=mask)
             chosen = result["centers"]
 
             log.info("Best center(s):")
@@ -313,6 +335,17 @@ def _add_train_parser(sub: argparse._SubParsersAction) -> None:
                    help="Balance the training data by resampling data from one class.")
     p.add_argument("--checkpoint-every-epoch", action="store_true",
                    help="When set save the model weights for every training epoch.")
+    p.add_argument("--model-type", type=str, default='parameter_classification', choices=['parameter_classification','parameter_range_classification'],
+                   help="Type of model to train.")
+    p.add_argument("--aggregator-depth", type=int, default=5)
+    p.add_argument("--aggregator-num-heads", type=int, default=12)
+    p.add_argument("--backbone-model-path", type=Path, default=None)
+    p.add_argument("--cor-sep-min",type=float,default=10.)
+    p.add_argument("--cor-sep-max",type=float,default=40.)
+    p.add_argument("--freeze-aggregator", action="store_true",
+                    help="When set freeze the vision transformer aggregator weights.")
+    p.add_argument("--backbone-lr-divisor", type=float, default=1.,
+                    help="Initial learning rate divisor for backbone weights.")
     p.set_defaults(func=cmd_train)
 
 
