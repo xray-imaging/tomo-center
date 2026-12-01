@@ -117,7 +117,7 @@ def cmd_find(args: argparse.Namespace) -> int:
         elif args.mask_file.suffix in ['.tif', '.tiff']:
             from PIL import Image
             import numpy as np
-            mask = np.array(Image.read(args.mask_file))
+            mask = np.array(Image.open(args.mask_file))
     else:
         mask = None
     args.out_dir.mkdir(parents=True, exist_ok=True)
