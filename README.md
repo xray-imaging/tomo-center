@@ -131,7 +131,7 @@ At each hierarchy level, the parameter range classification model is used to ref
 
 ### User-specified ROI mask
 
-By default, windows are randomly sampled from the largest disk mask centered at the center of the tomogram. An external mask in either NumPy (.npy) or TIFF (.tif/.tiff) format can be specified through `--mask-file`. This mask is expected to have the same shape as that of the tomogram, with the pixel value between 0 and 1 to indicate the weight of the corresponding pixel in window sampling, and will be applied to all tomograms generated from the same try reconstruction. If the shapes disagree, the default mask is used and a warning is logged.
+By default, windows are randomly sampled from the largest disk mask centered at the center of the tomogram. An external mask in either NumPy (.npy) or TIFF (.tif/.tiff) format can be specified through `--mask-file`. This mask is expected to have the same shape as that of the tomogram, and the pixel values are renormalized to indicate the relative weight of each corresponding pixel in window sampling. The mask will be applied to all tomograms generated from the same try reconstruction. If the shapes disagree, the default mask is used and a warning is logged.
 
 ### Output
 
