@@ -117,7 +117,9 @@ def bin_inference_pipeline(args, img_cache_original, center_of_rotation_cache, o
             x_coords, y_coords = np.meshgrid(np.arange(col)-(col-1)/2, np.arange(row)-(row-1)/2)
             if mask is None:
                 mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
+                log.info("No external mask specified. Using the default disk mask.")
             elif mask.shape != (row, col):
+                log.warning(f"Specified mask shape is {mask.shape}, not equal to the image shape {(row,col)}. Using the default disk mask.")
                 mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
             else:
                 log.info("Using specified mask to sample the windows for parameter range classification.")
@@ -218,7 +220,9 @@ def inference_pipeline(args, img_cache_original, center_of_rotation_cache, out_d
             x_coords, y_coords = np.meshgrid(np.arange(col)-(col-1)/2, np.arange(row)-(row-1)/2)
             if mask is None:
                 mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
+                log.info("No external mask specified. Using the default disk mask.")
             elif mask.shape != (row, col):
+                log.warning(f"Specified mask shape is {mask.shape}, not equal to the image shape {(row,col)}. Using the default disk mask.")
                 mask = (x_coords**2+y_coords**2) <= ((row-1) / 2)**2
             else:
                 log.info("Using specified mask to sample the windows for parameter classification.")
