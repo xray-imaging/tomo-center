@@ -129,6 +129,10 @@ tomo-center find /path/to/recons \
 ```
 At each hierarchy level, the parameter range classification model is used to refine the rotation center parameter search space, bin the space in a coarse-to-fine order, and select the correct bin. In the end of the search, the parameter classification model is used to pick the rotation center parameter based on the highest score of a single tomogram reconstructed with the parameter in the refined range.
 
+### User-specified ROI mask
+
+By default, windows are randomly sampled from the largest disk mask centered at the center of the tomogram. An external mask in either NumPy (.npy) or TIFF (.tif/.tiff) format can be specified through `--mask-file`. This mask is expected to have the same shape as that of the tomogram, and the pixel values are renormalized to indicate the relative weight of each corresponding pixel in window sampling. The mask will be applied to all tomograms generated from the same try reconstruction. If the shapes disagree, the default mask is used and a warning is logged.
+
 ### Output
 
 - `center_of_rotation.txt` — one center per line (appended, not overwritten).
